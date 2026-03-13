@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pet n'Go · Estrategia Canal Digital · Startop 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,700,800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #0C0C0F;
+  --surface:   #141418;
+  --surface2:  #1C1C22;
+  --surface3:  #24242C;
+  --orange:    #FF914D;
+  --orange2:   #FFB380;
+  --orange-dim:#FF914D18;
+  --orange-glow:#FF914D40;
+  --teal:      #00C8C8;
+  --teal-dim:  #00C8C810;
+  --red:       #E05252;
+  --red-dim:   #E0525215;
+  --green:     #52C878;
+  --green-dim: #52C87815;
+  --white:     #F0EFE8;
+  --muted:     #6B6B7A;
+  --border:    rgba(255,255,255,0.06);
+  --border2:   rgba(255,255,255,0.10);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── NOISE ── */
+body::after {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.5;
+}
+
+/* ── SLIDES CONTAINER ── */
+#deck {
+  width: 100%; height: 100%;
+  position: relative;
+}
+
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: 64px 80px 100px;
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 0.5s cubic-bezier(0.16,1,0.3,1),
+              transform 0.5s cubic-bezier(0.16,1,0.3,1);
+  pointer-events: none;
+  overflow: hidden;
+}
+.slide.active {
+  opacity: 1; transform: translateX(0);
+  pointer-events: all;
+}
+.slide.exit-left {
+  opacity: 0; transform: translateX(-60px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* ── NAV ── */
+#nav {
+  position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 20px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 100px;
+  padding: 10px 20px;
+  z-index: 1000;
+  backdrop-filter: blur(20px);
+  opacity: 1;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+#nav.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(8px);
+}
+#nav:hover {
+  opacity: 1 !important;
+  pointer-events: all !important;
+  transform: translateX(-50%) translateY(0) !important;
+}
+
+#nav button {
+  background: none; border: none; cursor: pointer;
+  color: var(--muted); font-size: 18px;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  transition: color 0.2s, background 0.2s;
+}
+#nav button:hover { color: var(--white); background: var(--surface3); }
+#nav button:disabled { opacity: 0.2; cursor: not-allowed; }
+
+#slide-counter {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; color: var(--muted);
+  min-width: 48px; text-align: center;
+  letter-spacing: 0.08em;
+}
+
+#dots {
+  display: flex; gap: 6px; align-items: center;
+}
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--surface3);
+  border: 1px solid var(--border2);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.dot.active {
+  background: var(--orange);
+  border-color: var(--orange);
+  width: 18px; border-radius: 3px;
+}
+
+/* ── SLIDE HEADER ── */
+.slide-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; font-weight: 500;
+  color: var(--orange);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  opacity: 0.85;
+}
+.slide-label.teal { color: var(--teal); }
+.slide-label.muted { color: var(--muted); }
+
+.slide-title {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-weight: 800;
+  font-size: clamp(36px, 4.5vw, 58px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 32px;
+  color: var(--white);
+}
+.slide-title em { font-style: normal; color: var(--orange); }
+.slide-title .teal { color: var(--teal); }
+
+.slide-subtitle {
+  font-size: 18px; line-height: 1.6;
+  color: var(--muted); max-width: 680px;
+  margin-bottom: 40px;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 48px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.topbar-brand {
+  font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 13px;
+  color: var(--orange); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.topbar-info {
+  font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+/* ── PORTADA ── */
+.slide-cover {
+  justify-content: center;
+  background: radial-gradient(ellipse at 70% 40%, var(--orange-dim) 0%, transparent 60%),
+              radial-gradient(ellipse at 20% 80%, #00C8C808 0%, transparent 50%);
+}
+.cover-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 24px;
+}
+.cover-title {
+  font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700;
+  font-size: clamp(52px, 7vw, 88px);
+  line-height: 0.95; letter-spacing: -0.03em;
+  margin-bottom: 28px;
+}
+.cover-title .line1 { color: var(--white); display:block; }
+.cover-title .line2 { color: var(--orange); display:block; }
+.cover-desc {
+  font-size: 16px; color: var(--muted); line-height: 1.7;
+  max-width: 520px; margin-bottom: 56px;
+}
+.cover-meta {
+  display: flex; gap: 40px; align-items: center;
+}
+.cover-meta-item { font-size: 13px; color: var(--muted); }
+.cover-meta-item strong { color: var(--white); display: block; font-size: 14px; margin-bottom: 2px; }
+.cover-line {
+  width: 120px; height: 2px;
+  background: linear-gradient(90deg, var(--orange), transparent);
+  margin-bottom: 28px;
+}
+
+/* ── AGENDA ── */
+.agenda-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  flex: 1;
+}
+.agenda-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+  cursor: default;
+}
+.agenda-item::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--orange);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.agenda-item:hover { border-color: var(--border2); }
+.agenda-item:hover::before { opacity: 1; }
+.agenda-num {
+  font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700;
+  font-size: 42px; color: var(--orange);
+  line-height: 1; margin-bottom: 12px;
+  transition: color 0.2s;
+  opacity: 0.4;
+}
+.agenda-item:hover .agenda-num { color: var(--orange); opacity: 0.75; }
+.agenda-name {
+  font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 15px;
+  color: var(--white); margin-bottom: 8px;
+}
+.agenda-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* ── TWO-COL ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; flex: 1; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; flex: 1; }
+
+/* ── KPI BOXES ── */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+.kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+.kpi-value { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 28px; color: var(--white); margin-bottom: 4px; }
+.kpi-sub { font-size: 12px; color: var(--muted); }
+.kpi-box.alert { border-color: var(--red); background: var(--red-dim); }
+.kpi-box.alert .kpi-value { color: var(--red); }
+.kpi-box.good { border-color: var(--green); background: var(--green-dim); }
+.kpi-box.good .kpi-value { color: var(--green); }
+.kpi-box.accent { border-color: var(--orange); background: var(--orange-dim); }
+.kpi-box.accent .kpi-value { color: var(--orange); }
+
+/* ── CALLOUT ── */
+.callout {
+  background: var(--orange-dim);
+  border: 1px solid var(--orange-glow);
+  border-left: 3px solid var(--orange);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-top: 16px;
+}
+.callout.red { background: var(--red-dim); border-color: var(--red); border-left-color: var(--red); }
+.callout.teal { background: var(--teal-dim); border-color: #00C8C830; border-left-color: var(--teal); }
+.callout-title { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 13px; color: var(--orange); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.08em; }
+.callout.red .callout-title { color: var(--red); }
+.callout.teal .callout-title { color: var(--teal); }
+.callout p { font-size: 14px; color: var(--white); line-height: 1.6; }
+.callout strong { color: var(--orange); }
+.callout.red strong { color: var(--red); }
+.callout.teal strong { color: var(--teal); }
+
+/* ── TABLE ── */
+.data-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table th {
+  text-align: left; padding: 10px 14px;
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border2);
+}
+.data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--white); vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--surface2); }
+.data-table .highlight { color: var(--orange); font-weight: 600; }
+.data-table .alert-cell { color: var(--red); }
+.data-table .good-cell { color: var(--green); }
+.data-table .muted { color: var(--muted); font-size: 12px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}
+.card.accent-left { border-left: 3px solid var(--orange); }
+.card.teal-left { border-left: 3px solid var(--teal); }
+.card-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--orange); margin-bottom: 8px; font-family: 'DM Mono', monospace; }
+.card-label.teal { color: var(--teal); }
+.card-title { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: var(--white); margin-bottom: 10px; }
+.card-body { font-size: 13px; color: var(--muted); line-height: 1.65; }
+.card-body strong { color: var(--white); }
+
+/* ── AUDIENCE CARDS ── */
+.audience-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.audience-card.online { border-top: 2px solid var(--orange); }
+.audience-card.local { border-top: 2px solid var(--teal); }
+.audience-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 100px;
+}
+.audience-badge.orange { background: var(--orange-dim); color: var(--orange); border: 1px solid var(--orange-glow); }
+.audience-badge.teal { background: var(--teal-dim); color: var(--teal); border: 1px solid #00C8C820; }
+.audience-name { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 22px; color: var(--white); }
+.audience-tagline { font-size: 13px; color: var(--muted); font-style: italic; }
+.audience-rows { display: flex; flex-direction: column; gap: 8px; }
+.audience-row { display: flex; gap: 12px; }
+.audience-row-key { font-size: 11px; color: var(--muted); min-width: 80px; padding-top: 2px; }
+.audience-row-val { font-size: 13px; color: var(--white); line-height: 1.5; }
+.trigger-box {
+  background: var(--surface2); border-radius: 8px; padding: 14px 16px;
+  font-size: 13px; color: var(--white);
+}
+.trigger-box .t-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--orange); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 6px; }
+.trigger-box.teal .t-label { color: var(--teal); }
+
+/* ── BUNDLES ── */
+.bundles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  flex: 1;
+}
+.bundle-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 10px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.25s, transform 0.25s;
+}
+.bundle-card:hover { border-color: var(--orange); transform: translateY(-2px); }
+.bundle-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--orange), var(--teal));
+  opacity: 0; transition: opacity 0.25s;
+}
+.bundle-card:hover::before { opacity: 1; }
+.bundle-num {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.bundle-name { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 16px; color: var(--white); line-height: 1.2; }
+.bundle-hook { font-size: 12px; color: var(--muted); line-height: 1.5; font-style: italic; }
+.bundle-products { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.bundle-product { font-size: 12px; color: var(--muted); display: flex; align-items: flex-start; gap: 6px; }
+.bundle-product::before { content: '—'; color: var(--surface3); flex-shrink: 0; }
+.bundle-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); }
+.bundle-price { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 18px; color: var(--orange); }
+.bundle-target { font-size: 11px; color: var(--muted); text-align: right; }
+
+/* ── BUDGET ── */
+.budget-bars { display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center; }
+.budget-row { display: grid; grid-template-columns: 220px 1fr 80px; gap: 16px; align-items: center; }
+.budget-label { font-size: 13px; color: var(--white); }
+.budget-bar-wrap { background: var(--surface2); border-radius: 4px; height: 8px; overflow: hidden; }
+.budget-bar { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--orange), var(--orange2)); transition: width 1s cubic-bezier(0.16,1,0.3,1); }
+.budget-amount { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 14px; color: var(--orange); text-align: right; }
+.budget-total {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 20px;
+  background: var(--surface2); border-radius: 10px;
+  margin-top: 20px;
+}
+.budget-total-label { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: var(--white); }
+.budget-total-val { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 24px; color: var(--orange); }
+
+/* ── TIMELINE ── */
+.timeline { display: flex; flex-direction: column; gap: 0; flex: 1; justify-content: center; }
+.tl-item { display: grid; grid-template-columns: 140px 1fr; gap: 0; position: relative; }
+.tl-item::before {
+  content: '';
+  position: absolute; left: 140px; top: 0; bottom: 0;
+  width: 1px; background: var(--border2);
+}
+.tl-date {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  color: var(--muted); padding: 12px 16px 12px 0;
+  text-align: right; line-height: 1.4;
+}
+.tl-content {
+  padding: 12px 0 12px 24px;
+  position: relative;
+}
+.tl-content::before {
+  content: '';
+  position: absolute; left: -4px; top: 18px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--surface3); border: 2px solid var(--border2);
+}
+.tl-item.milestone .tl-content::before { background: var(--orange); border-color: var(--orange); box-shadow: 0 0 0 4px var(--orange-dim); }
+.tl-item.launch .tl-content::before { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 0 4px var(--teal-dim); }
+.tl-item.hotsale .tl-content::before { background: var(--orange2); border-color: var(--orange2); box-shadow: 0 0 0 4px var(--orange-dim); }
+.tl-title { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 14px; color: var(--white); margin-bottom: 3px; }
+.tl-desc { font-size: 12px; color: var(--muted); line-height: 1.5; max-width: 560px; }
+.tl-tag {
+  display: inline-block;
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  padding: 2px 8px; border-radius: 4px;
+  margin-bottom: 4px;
+}
+.tl-tag.setup { background: var(--surface3); color: var(--muted); }
+.tl-tag.on { background: var(--orange-dim); color: var(--orange); border: 1px solid var(--orange-glow); }
+.tl-tag.hito { background: #00C8C815; color: var(--teal); border: 1px solid #00C8C820; }
+.tl-tag.sale { background: var(--orange-dim); color: var(--orange2); }
+
+/* ── METRICS ── */
+.metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; }
+.metric-section { display: flex; flex-direction: column; gap: 8px; }
+.metric-section-title { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 14px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
+
+/* ── NEXT STEPS ── */
+.steps-list { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.step-row {
+  display: grid; grid-template-columns: 1fr 130px 130px 160px;
+  gap: 12px; align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+}
+.step-row:first-child { border-color: var(--orange); background: var(--orange-dim); }
+.step-action { color: var(--white); }
+.step-who { color: var(--orange); font-weight: 500; }
+.step-date { color: var(--muted); font-family: 'DM Mono', monospace; font-size: 11px; }
+.step-blocks { color: var(--muted); font-size: 12px; }
+
+/* ── CIERRE ── */
+.slide-close { justify-content: center; align-items: center;
+  background: radial-gradient(ellipse at 50% 50%, var(--orange-dim) 0%, transparent 65%);
+}
+
+/* ── SCROLL (bundles en móvil) ── */
+.slide-scroll { overflow-y: auto; }
+.slide-scroll::-webkit-scrollbar { width: 4px; }
+.slide-scroll::-webkit-scrollbar-track { background: transparent; }
+.slide-scroll::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+
+/* ── POSICIONAMIENTO ── */
+.arg-list { display: flex; flex-direction: column; gap: 12px; }
+.arg-item {
+  display: grid; grid-template-columns: 180px 1fr;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+}
+.arg-num-col {
+  background: var(--surface2); border-right: 1px solid var(--border);
+  padding: 16px 20px; display: flex; flex-direction: column; justify-content: center;
+}
+.arg-num { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 800; font-size: 11px; color: var(--orange); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+.arg-key { font-family: 'Cabinet Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: var(--white); line-height: 1.2; }
+.arg-desc-col { padding: 16px 20px; }
+.arg-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.arg-desc strong { color: var(--white); }
+
+/* ── CHANNEL TAGS ── */
+.channel-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ctag {
+  font-size: 11px; padding: 4px 12px; border-radius: 100px;
+  border: 1px solid var(--border2); color: var(--muted);
+  font-family: 'DM Mono', monospace; letter-spacing: 0.06em;
+}
+
+/* ── DIAGNÓSTICO DETAIL ── */
+.diag-table-wrap { overflow: auto; max-height: calc(100vh - 320px); }
+.diag-table-wrap::-webkit-scrollbar { height: 4px; }
+.diag-table-wrap::-webkit-scrollbar-thumb { background: var(--surface3); }
+
+/* ── PREMISA SLIDE ── */
+.premisa-big {
+  font-family: 'Cabinet Grotesk', sans-serif; font-weight: 600;
+  font-size: clamp(20px, 2.5vw, 30px);
+  line-height: 1.3; color: var(--white);
+  max-width: 800px;
+}
+.premisa-big em { font-style: normal; color: var(--orange); }
+.premisa-big .teal { color: var(--teal); }
+
+</style>
+</head>
+<body>
+
+<div id="deck"></div>
+
+<!-- NAV -->
+<div id="nav">
+  <button id="prev" title="Anterior (←)">←</button>
+  <div id="dots"></div>
+  <span id="slide-counter">1 / 1</span>
+  <button id="next" title="Siguiente (→)">→</button>
+</div>
+
+<script>
+const slides = [
+
+// ── 0: PORTADA ──────────────────────────────────────────────────────────────
+{
+  id: 'portada',
+  render: () => `
+    <div class="slide slide-cover">
+      <div class="cover-eyebrow">STARTOP CONSULTING · RUTA A — PREP PERFORMANCE</div>
+      <div class="cover-line"></div>
+      <div class="cover-title">
+        <span class="line1">Estrategia del</span>
+        <span class="line2">Canal Digital</span>
+      </div>
+      <div class="cover-desc">
+        Documento estratégico y operativo para la activación del e-commerce de Pet n'Go.
+        Diagnóstico · Audiencias · Posicionamiento · Canales · Activación · Métricas.
+      </div>
+      <div class="cover-meta">
+        <div class="cover-meta-item"><strong>Pet n'Go</strong>Cliente</div>
+        <div class="cover-meta-item"><strong>Marzo 2026</strong>Versión 1.0</div>
+        <div class="cover-meta-item"><strong>Confidencial</strong>Uso interno</div>
+      </div>
+    </div>
+  `
+},
+
+// ── 1: AGENDA ──────────────────────────────────────────────────────────────
+{
+  id: 'agenda',
+  render: () => `
+    <div class="slide">
+      <div class="topbar">
+        <div class="topbar-brand">Pet n'Go · Estrategia Canal Digital</div>
+        <div class="topbar-info">Startop Consulting · 2026</div>
+      </div>
+      <div class="slide-label">Agenda</div>
+      <div class="slide-title">Lo que vamos<br>a recorrer hoy</div>
+      <div class="agenda-grid">
+        ${[
+          ['01', 'Diagnóstico', 'Situación actual del canal: datos Shopify, conversión, tráfico y competidores.'],
+          ['02', 'Audiencias', 'Dos universos distintos: Comprador Online Nacional y Comprador Local CDMX.'],
+          ['03', 'Posicionamiento', 'Por qué Pet n\'Go y cómo lo comunicamos. Los tres argumentos de marca.'],
+          ['04', 'Canales y Bundles', 'Arquitectura de Meta Ads, distribución de presupuesto y los 6 kits.'],
+          ['05', 'Activación', 'Hoja de ruta: del setup del 16 de marzo al Hot Sale de mayo.'],
+          ['06', 'Métricas', 'KPIs de negocio y de canal. Criterio de escala y cadencia de revisión.'],
+          ['07', 'Próximos pasos', 'Acciones bloqueantes esta semana y responsables.'],
+          ['—', 'Preguntas', 'Espacio para alineación, ajustes y siguientes compromisos.'],
+        ].map(([n,t,d]) => `
+          <div class="agenda-item">
+            <div class="agenda-num">${n}</div>
+            <div class="agenda-name">${t}</div>
+            <div class="agenda-desc">${d}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `
+},
+
+// ── 2: PREMISA ──────────────────────────────────────────────────────────────
+{
+  id: 'premisa',
+  render: () => `
+    <div class="slide" style="justify-content:center; background: radial-gradient(ellipse at 60% 50%, #FF914D0A 0%, transparent 60%)">
+      <div class="topbar">
+        <div class="topbar-brand">Pet n'Go · Estrategia Canal Digital</div>
+        <div class="topbar-info">Startop Consulting · 2026</div>
+      </div>
+      <div class="slide-label">Premisa estratégica</div>
+      <div class="premisa-big" style="margin-bottom:40px">
+        Pet n'Go no necesita competir en precio con <em>Petco</em><br>
+        ni en velocidad con <em>Laika</em>.<br><br>
+        Necesita ser la primera marca de mascotas<br>
+        en México que construya una <em>identidad digital</em><br>
+        coherente con lo que ya es en el mundo físico.
+      </div>
+      <div style="display:flex; gap:32px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--orange)"></div>
+          <span style="font-size:14px;color:var(--muted)">Una marca de <strong style="color:var(--white)">confianza</strong> con historia</span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--orange)"></div>
+          <span style="font-size:14px;color:var(--muted)">Presencia real en <strong style="color:var(--white)">colonias premium CDMX</strong></span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--orange)"></div>
+          <span style="font-size:14px;color:var(--muted)">Un equipo que <strong style="color:var(--white)">conoce a los clientes</strong> por nombre</span>
+        </div>
+      </div>
+    </div>
+  `
+},
+
+// ── 3: DIAGNÓSTICO KPIs ─────────────────────────────────────────────────────
+{
+  id: 'diagnostico-kpis',
+  render: () => `
+    <div class="slide">
+      <div class="topbar">
+        <div class="topbar-brand">01 · Diagnóstico</div>
+        <div class="topbar-info">Datos Shopify · Dic 2025 – Mar 2026</div>
+      </div>
+      <div class="slide-label">01 · Diagnóstico</div>
+      <div class="slide-title">Los números<br>del canal hoy</div>
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-label">Ventas brutas · 90d</div><div class="kpi-value">$41,828</div><div class="kpi-sub">MXN</div></div>
+        <div class="kpi-box accent"><div class="kpi-label">Ticket promedio (AOV)</div><div class="kpi-value">$1,100</div><div class="kpi-sub">Objetivo: $1,500+</div></div>
+        <div class="kpi-box good"><div class="kpi-label">Clientes recurrentes</div><div class="kpi-value">42.4%</div><div class="kpi-sub">Señal positiva</div></div>
+        <div class="kpi-box"><div class="kpi-label">Órdenes totales · 90d</div><div class="kpi-value">38</div><div class="kpi-sub">Meta: 100/mes</div></div>
+        <div class="kpi-box alert"><div class="kpi-label">Tasa de conversión</div><div class="kpi-value">0.05%</div><div class="kpi-sub">Sector: 1–2%</div></div>
+        <div class="kpi-box"><div class="kpi-label">Sesiones mensuales</div><div class="kpi-value">22,432</div><div class="kpi-sub">Mayormente bots</div></div>
+        <div class="kpi-box alert"><div class="kpi-label">Compras completadas · 30d</div><div class="kpi-value">12</div><div class="kpi-sub">Meta: 100/mes</div></div>
+        <div class="kpi-box alert"><div class="kpi-label">Devoluciones · 90d</div><div class="kpi-value">13%</div><div class="kpi-sub">$5,421 MXN · A investigar</div></div>
+      </div>
+      <div class="callout red">
+        <div class="callout-title">Hallazgo crítico</div>
+        <p>Con 22,432 sesiones y solo <strong>12 compras en 30 días</strong>, la meta de 100 órdenes mensuales requiere multiplicar conversiones por <strong>8x</strong>. Esto no se resuelve solo con más tráfico — requiere mejoras en el sitio en paralelo a la pauta.</p>
+      </div>
+    </div>
+  `
+},
+
+// ── 4: TRÁFICO Y COMPETENCIA ─────────────────────────────────────────────────
+{
+  id: 'diagnostico-trafico',
+  render: () => `
+    <div class="slide">
+      <div class="topbar">
+        <div class="topbar-brand">01 · Diagnóstico</div>
+        <div class="topbar-info">Tráfico + Entorno competitivo</div>
+      </div>
+      <div class="slide-label">01 · Diagnóstico</div>
+      <div class="slide-title">Tráfico y<br>competidores</div>
+      <div class="two-col">
+        <div>
+          <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:16px;color:var(--white);margin-bottom:14px">Origen del tráfico · 90 días</div>
+          <table class="data-table">
+            <thead><tr><th>#</th><th>Origen</th><th>Sesiones</th><th>Diagnóstico</th></tr></thead>
+            <tbody>
+              <tr><td class="muted">1°</td><td>EE.UU. · California</td><td>6,900</td><td class="alert-cell">Bot/SEO</td></tr>
+              <tr><td class="muted">2°</td><td>China</td><td>4,800</td><td class="alert-cell">Bot/SEO</td></tr>
+              <tr><td class="muted">3°</td><td>EE.UU. · Iowa</td><td>3,300</td><td class="alert-cell">Bot/SEO</td></tr>
+              <tr><td class="muted">4°</td><td>EE.UU. · None</td><td>4,500</td><td class="alert-cell">Bot/SEO</td></tr>
+              <tr><td class="muted">5°</td><td>México · CDMX</td><td>2,100</td><td class="good-cell">Objetivo ✓</td></tr>
+            </tbody>
+          </table>
+          <div class="callout" style="margin-top:14px">
+            <div class="callout-title">Solución inmediata</div>
+            <p>La geolocalización en <strong>Meta Ads</strong> resuelve esto desde el día uno. Todo el tráfico pagado llegará de México.</p>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:16px;color:var(--white);margin-bottom:14px">Entorno competitivo</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            ${[
+              ['Petco','Escala masiva, respaldo Grupo Gigante. Imbatible en precio. No competir en su terreno.','var(--muted)'],
+              ['Laika ⚠️','Regresó 2025 con estructura institucional, entrega 24h CDMX, tiendas físicas planeadas. Mayor amenaza directa.','var(--red)'],
+              ['Maskota / +Kota','Retail especializado sin presencia digital relevante.','var(--muted)'],
+              ['Tiendanimal / Petland','Presencia regional. Sin diferenciación de marca clara.','var(--muted)'],
+            ].map(([n,d,c]) => `
+              <div class="card" style="border-left:2px solid ${c}">
+                <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:14px;color:${c};margin-bottom:4px">${n}</div>
+                <div class="card-body">${d}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `
+},
+
+// ── 5: VENTANA ESTRATÉGICA ───────────────────────────────────────────────────
+{
+  id: 'ventana',
+  render: () => `
+    <div class="slide" style="justify-content:center;background:radial-gradient(ellipse at 40% 60%, #00C8C808 0%, transparent 55%)">
+      <div class="topbar">
+        <div class="topbar-brand">01 · Diagnóstico</div>
+        <div class="topbar-info">Ventana estratégica</div>
+      </div>
+      <div class="slide-label teal">La oportunidad</div>
+      <div class="slide-title"><span class="teal">Laika</span> tiene dinero<br>y velocidad.<br>Pet n'Go tiene <em>historia</em><br>y <em>confianza</em>.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:8px">
+        ${[
+          ['Pioneer 2010','Primer e-commerce de mascotas en México. Historia que ningún competidor puede comprar.'],
+          ['4 sucursales premium','Polanco, Condesa, Narvarte, Anzures. Presencia física inimitable en el corto plazo.'],
+          ['Reputación orgánica','272 reseñas · 4.5★ en Polanco. Sin pauta. Sin estrategia. Solo servicio real.'],
+        ].map(([t,d]) => `
+          <div class="card teal-left">
+            <div class="card-title">${t}</div>
+            <div class="card-body">${d}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="callout teal" style="margin-top:20px">
+        <div class="callout-title">La ventana es 2025–2026</div>
+        <p>La estrategia apuesta por construir identidad antes de que Laika consolide su posicionamiento en CDMX. Ningún competidor tiene la combinación de historia de pionero + raíces físicas en colonias premium + reputación orgánica de servicio de más de una década.</p>
+      </div>
+    </div>
+  `
+},
+
+// ── 6: AUDIENCIA 1 ──────────────────────────────────────────────────────────
+{
+  id: 'audiencia-online',
+  render: () => `
+    <div class="slide">
+      <div class="topbar">
+        <div class="topbar-brand">02 · Audiencias</div>
+        <div class="topbar-info">Comprador Online Nacional</div>
+      </div>
+      <div class="slide-label">02 · Audiencias</div>
+      <div class="slide-title">Dos universos,<br>dos estrategias</div>
+      <div class="two-col">
+        <div class="audience-card online">
+          <div><span class="audience-badge orange">Audiencia 1 · Meta Ads</span></div>
+          <div class="audience-name">Comprador Online<br>Nacional</div>
+          <div class="audience-tagline">El objetivo principal de la inversión en pauta</div>
+          <div class="audience-rows">
+            <div class="audience-row"><div class="audience-row-key">Edad</div><div class="audience-row-val">25–44 años</div></div>
+            <div class="audience-row"><div class="audience-row-key">Geografía</div><div class="audience-row-val">CDMX, Monterrey, Guadalajara + nacional con envíos</div></div>
+            <div class="audience-row"><div class="audience-row-key">NSE</div><div class="audience-row-val">B / B+ · Gasto mínimo $1,000 MXN/mes en mascota</div></div>
+            <div class="audience-row"><div class="audience-row-key">Perfil</div><div class="audience-row-val">Sabe lo que quiere · compra por conveniencia, no exploración</div></div>
+            <div class="audience-row"><div class="audience-row-key">Frecuencia</div><div class="audience-row-val">Reposición cada 20–30 días (alimento)</div></div>
+          </div>
+          <div class="trigger-box">
+            <div class="t-label">Trigger de activación</div>
+            Quedarse sin producto. Ciclo predecible de 3–4 semanas.
+            Canal: <strong>Meta Ads + Klaviyo retargeting</strong>.
+          </div>
+        </div>
+        <div class="audience-card local">
+          <div><span class="audience-badge teal">Audiencia 2 · Orgánico</span></div>
+          <div class="audience-name">Comprador Local<br>CDMX</div>
+          <div class="audience-tagline">El corazón de la identidad de marca</div>
+          <div class="audience-rows">
+            <div class="audience-row"><div class="audience-row-key">Edad</div><div class="audience-row-val">28–48 años</div></div>
+            <div class="audience-row"><div class="audience-row-key">Geografía</div><div class="audience-row-val">Polanco, Condesa, Narvarte, Anzures y colonias aledañas</div></div>
+            <div class="audience-row"><div class="audience-row-key">NSE</div><div class="audience-row-val">A/B · Mayor gasto discrecional en mascotas</div></div>
+            <div class="audience-row"><div class="audience-row-key">Perfil</div><div class="audience-row-val">Relación presencial y afectiva con el equipo. El equipo conoce a su mascota.</div></div>
+            <div class="audience-row"><div class="audience-row-key">Compra</div><div class="audience-row-val">Experiencial, no transaccional. Va por uno y lleva tres.</div></div>
+          </div>
+          <div class="trigger-box teal">
+            <div class="t-label">Trigger de activación</div>
+            Servicio programado: baño mensual, cita veterinaria, lanzamiento hotel canino.
+            Canal: <strong>Contenido orgánico segmentado CDMX</strong>.
+          </div>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <div class="callout-title">Nota operativa</div>
+        <p>Enrique ha definido que el cliente físico <strong>no se migra al canal online</strong>. Son dos modelos complementarios. La pauta de Meta Ads <strong>no apunta</strong> a clientes de sucursales. Los dos universos se refuerzan mutuamente — no compiten.</p>
+      </div>
+    </div>
+  `
+},
+
+// ── 7: POSICIONAMIENTO ──────────────────────────────────────────────────────
+{
+  id: 'posicionamiento',
+  render: () => `
+    <div class="slide">
+      <div class="topbar">
+        <div class="topbar-brand">03 · Posicionamiento</div>
+        <div class="topbar-info">Argumentos de marca validados</div>
+      </div>
+      <div class="slide-label">03 · Posicionamiento</div>
+      <div class="slide-title">Por qué Pet n'Go<br>y cómo lo comunicamos</div>
+      <div class="arg-list">
+        ${[
+          ['Argumento 1', 'Más de 10 años de trayectoria', 'Pet n\'Go fue el <strong>primer e-commerce de mascotas en México</strong>, fundado en 2010. Sobrevivió la guerra de precios, la pandemia y la entrada de competidores internacionales. Esa historia es credencial. Se usa en creatividades de awareness y en el perfil de redes sociales.'],
+          ['Argumento 2', 'Equipo real, con cara y nombre', 'Veterinarios, groomers y asesores que <strong>conocen a los clientes y a sus mascotas por nombre</strong>. Ningún e-commerce puro puede decir eso. Se activa con contenido de video: presentaciones del equipo, behind-the-scenes, tips veterinarios en Reels.'],
+          ['Argumento 3', 'Price match garantizado', 'Si el cliente encuentra el mismo producto más barato, <strong>Pet n\'Go iguala el precio</strong>. Elimina la objeción de precio sin participar en guerra de descuentos. Visible en fichas de producto, creatividades y email.'],
+          ['Argumento 4', 'Ecosistema de servicios', 'Grooming, veterinaria, hotel canino — servicios que <strong>ningún e-commerce puro puede replicar</strong>. La prueba de que Pet n\'Go es un ecosistema de bienestar, no una tienda.'],
+        ].map(([n,k,d]) => `
+          <div class="arg-item">
+            <div class="arg-num-col">
+              <div class="arg-num">${n}</div>
+              <div class="arg-key">${k}</div>
+            </div>
+            <div class="arg-desc-col">
+              <div class="arg-desc">${d}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `
+},
+
+// ── 8: CANALES / META ADS ───────────────────────────────────────────────────
+{
+  id: 'canales',
+  render: () => `
+    <div class="slide">
+      <div class="topbar">
+        <div class="topbar-brand">04 · Canales</div>
+        <div class="topbar-info">Arquitectura Meta Ads · $20,000 MXN/mes</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px">
+        <div>
+          <div class="slide-label">04 · Canales y Presupuesto</div>
+          <div class="slide-title" style="margin-bottom:0">Arquitectura de<br>Meta Ads</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.1em">Presupuesto mensual</div>
+          <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:36px;color:var(--orange)">$20,000 <span style="font-size:18px;color:var(--muted)">MXN</span></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),transparent)"></div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--white);margin-bottom:3px;line-height:1.2">Venta de Bundles</div>
+                <div style="font-size:11px;color:var(--muted)">Conversión / ROAS</div>
+              </div>
+              <svg width="68" height="68" viewBox="0 0 68 68" style="flex-shrink:0;margin:-4px -4px 0 8px">
+                <circle cx="34" cy="34" r="28" fill="none" stroke="var(--surface3)" stroke-width="5"/>
+                <circle cx="34" cy="34" r="28" fill="none" stroke="var(--orange)" stroke-width="5"
+                  stroke-dasharray="61.6 175.9"
+                  stroke-dashoffset="44.0"
+                  stroke-linecap="round"/>
+                <text x="34" y="37" text-anchor="middle" font-family="Cabinet Grotesk,sans-serif" font-weight="700" font-size="13" fill="#FF914D">35%</text>
+              </svg>
+            </div>
+            <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:26px;color:var(--white)">$7,000 <span style="font-size:13px;color:var(--muted);font-weight:400">MXN</span></div>
+            <div style="background:var(--surface2);border-radius:6px;padding:8px 10px;font-size:11px;color:var(--muted);line-height:1.4">Remarketing 30d + carrito abandonado</div>
+          </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),transparent)"></div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--white);margin-bottom:3px;line-height:1.2">Captación nuevos compradores</div>
+                <div style="font-size:11px;color:var(--muted)">Tráfico / Conversión</div>
+              </div>
+              <svg width="68" height="68" viewBox="0 0 68 68" style="flex-shrink:0;margin:-4px -4px 0 8px">
+                <circle cx="34" cy="34" r="28" fill="none" stroke="var(--surface3)" stroke-width="5"/>
+                <circle cx="34" cy="34" r="28" fill="none" stroke="var(--orange)" stroke-width="5"
+                  stroke-dasharray="52.8 175.9"
+                  stroke-dashoffset="44.0"
+                  stroke-linecap="round"/>
+                <text x="34" y="37" text-anchor="middle" font-family="Cabinet Grotesk,sans-serif" font-weight="700" font-size="13" fill="#FF914D">30%</text>
+              </svg>
+            </div>
+            <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:26px;color:var(--white)">$6,000 <span style="font-size:13px;color:var(--muted);font-weight:400">MXN</span></div>
+            <div style="background:var(--surface2);border-radius:6px;padding:8px 10px;font-size:11px;color:var(--muted);line-height:1.4">Lookalike 1–3% + intereses mascotas</div>
+          </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),transparent)"></div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--white);margin-bottom:3px;line-height:1.2">Reactivación base Shopify</div>
+                <div style="font-size:11px;color:var(--muted)">Retención / CPA bajo</div>
+              </div>
+              <svg width="68" height="68" viewBox="0 0 68 68" style="flex-shrink:0;margin:-4px -4px 0 8px">
+                <circle cx="34" cy="34" r="28" fill="none" stroke="var(--surface3)" stroke-width="5"/>
+                <circle cx="34" cy="34" r="28" fill="none" stroke="var(--orange)" stroke-width="5"
+                  stroke-dasharray="35.2 175.9"
+                  stroke-dashoffset="44.0"
+                  stroke-linecap="round"/>
+                <text x="34" y="37" text-anchor="middle" font-family="Cabinet Grotesk,sans-serif" font-weight="700" font-size="13" fill="#FF914D">20%</text>
+              </svg>
+            </div>
+            <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:26px;color:var(--white)">$4,000 <span style="font-size:13px;color:var(--muted);font-weight:400">MXN</span></div>
+            <div style="background:var(--surface2);border-radius:6px;padding:8px 10px;font-size:11px;color:var(--muted);line-height:1.4">Audiencia personalizada email/tel</div>
+          </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden">
+            <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),transparent)"></div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:15px;color:var(--white);margin-bottom:3px;line-height:1.2">Posicionamiento de Marca</div>
+                <div style="font-size:11px;color:var(--muted)">Awareness / Alcance</div>
+              </div>
+              <svg width="68" height="68" viewBox="0 0 68 68" style="flex-shrink:0;margin:-4px -4px 0 8px">
+                <circle cx="34" cy="34" r="28" fill="none" stroke="var(--surface3)" stroke-width="5"/>
+                <circle cx="34" cy="34" r="28" fill="none" stroke="var(--orange)" stroke-width="5"
+                  stroke-dasharray="26.4 175.9"
+                  stroke-dashoffset="44.0"
+                  stroke-linecap="round"/>
+                <text x="34" y="37" text-anchor="middle" font-family="Cabinet Grotesk,sans-serif" font-weight="700" font-size="13" fill="#FF914D">15%</text>
+              </svg>
+            </div>
+            <div style="font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:26px;color:var(--white)">$3,000 <span style="font-size:13px;color:var(--muted);font-weight:400">MXN</span></div>
+            <div style="background:var(--surface2);border-radius:6px;padding:8px 10px;font-size:11px;color:var(--muted);line-height:1.4">Audiencia fría CDMX + Monterrey</div>
+          </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:16px">
+        <div class="callout" style="flex:1;margin-top:0">
+          <div class="callout-title">Hotel Canino · 28 Mar</div>
+          <p>Lanzamiento <strong>orgánico</strong>, solo CDMX. Sin pauta. El presupuesto se concentra en conversión con retorno medible.</p>
+        </div>
+        <div class="callout teal" style="flex:1;margin-top:0">
+          <div class="callout-title">Escalamiento</div>
+          <p>Si ROAS ≥ 3.5 sostenido 7 días → escalar 20% semanal hasta techo de <strong>$30,000 MXN/mes</strong>.</p>
+        </div>
+      </div>
+    </div>
+  `
+},
+
+// ── 9: BUNDLES ──────────────────────────────────────────────────────────────
+{
+  id: 'bundles',
+  render: () => `
+    <div class="slide slide-scroll">
+      <div class="topbar">
+        <div class="topbar-brand">04 · Canales · Bundles</div>
+        <div class="topbar-info">6 kits sin alimento · Ticket objetivo $1,299–$1,980</div>
+      </div>
+      <div class="slide-label">Propuesta de valor</div>
+      <div class="slide-title" style="font-size:clamp(28px,3vw,42px);margin-bottom:24px">Los 6 kits curados<br><em>sin alimento</em></div>
+      <div class="bundles-grid">
+        ${[
+          {
+            num:'Bundle 01', name:'Kit Bienvenida Cachorro',
+            hook:'Para el primer mes de vida juntos.',
+            products:['Cama o cojín talla S','Collar + correa','Juguete mordedor','Plato antiderrame','Shampoo para cachorros'],
+            price:'$1,850', target:'Nuevo dueño'
+          },
+          {
+            num:'Bundle 02', name:'Kit Cuidado Esencial',
+            hook:'Lo que todo dueño debería tener siempre.',
+            products:['Cepillo de dientes + pasta dental','Cepillo de pelo','Cortauñas','Shampoo premium','Gotas óticas'],
+            price:'$1,299', target:'Dueño establecido'
+          },
+          {
+            num:'Bundle 03', name:'Kit Viaje',
+            hook:'Para salir sin dejar nada atrás.',
+            products:['Transportín plegable','Comedero portátil','Bebedero de viaje','Bolsas sanitarias','Paño de limpieza rápida'],
+            price:'$1,650', target:'Dueño activo'
+          },
+          {
+            num:'Bundle 04', name:'Kit Gato Interior',
+            hook:'Para el compañero que vive adentro.',
+            products:['Rascador compacto','Juguete interactivo','Arena aglomerante premium','Pala para arena','Cama tipo cueva'],
+            price:'$1,499', target:'Dueño de gato'
+          },
+          {
+            num:'Bundle 05', name:'Kit Salud Preventiva',
+            hook:'Cuidado activo antes de que haya problema.',
+            products:['Antiparasitario externo','Pasta dental + cepillo','Vitaminas articulares','Probiótico digestivo','Medidor de peso'],
+            price:'$1,750', target:'Dueño consciente'
+          },
+          {
+            num:'Bundle 06', name:'Kit Quédate Tranquilo',
+            hook:'Para el dueño que se va y quiere saber que su perro tiene todo lo que necesita.',
+            products:['Juguete dispensador de alimento','Cama cómoda de viaje','Cobija de olor familiar','Kit higiene básica','Snack premium de larga duración'],
+            price:'$1,980', target:'Dueño que viaja'
+          },
+        ].map(b => `
+          <div class="bundle-card">
+            <div class="bundle-num">${b.num}</div>
+            <div class="bundle-name">${b.name}</div>
+            <div class="bundle-hook">${b.hook}</div>
+            <div class="bundle-products">
+              ${b.products.map(p => `<div class="bundle-product">${p}</div>`).join('')}
+            </div>
+            <div class="bundle-footer">
+              <div class="bundle-price">${b.price}</div>
+              <div class="bundle-target">${b.target}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="height:80px"></div>
+    </div>
+  `
+},
+
+// ── 10: TIMELINE ────────────────────────────────────────────────────────────
+{
+  id: 'timeline',
+  render: () => `
+    <div class="slide">
+      <div class="topbar">
+        <div class="topbar-brand">05 · Plan de Activación</div>
+        <div class="topbar-info">Mar 13 → Hot Sale May 26–31</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px">
+        <div>
+          <div class="slide-label">05 · Hoja de ruta</div>
+          <div class="slide-title" style="margin-bottom:0">Del setup<br>al Hot Sale</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:var(--surface3);display:inline-block"></span>Preparación</span>
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:var(--orange);display:inline-block"></span>Encendido</span>
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:var(--teal);display:inline-block"></span>Hito</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1">
+
+        <!-- COL IZQUIERDA: Preparación -->
+        <div class="timeline" style="border-right:1px solid var(--border);padding-right:28px">
+          <div style="font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted);margin-bottom:16px">Marzo — Preparación</div>
+          <div class="tl-item">
+            <div class="tl-date">Mar 13–15</div>
+            <div class="tl-content"><span class="tl-tag setup">PRE-SETUP</span><div class="tl-title">Sesión 4 · Entrega y handoff</div><div class="tl-desc">Presentación de estrategia con Enrique. Confirmación de accesos y responsables.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">Mar 16–24</div>
+            <div class="tl-content"><span class="tl-tag setup">FASE 1 · SETUP</span><div class="tl-title">Configuración completa</div><div class="tl-desc">Pixel · Audiencias · Bundles en Shopify · Creativos · Ajustes UX del sitio con Alex.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">Abr 7–30</div>
+            <div class="tl-content"><span class="tl-tag setup">FASE 2 · OPTIMIZACIÓN</span><div class="tl-title">Primer ciclo completo</div><div class="tl-desc">Pausar CTR &lt; 1% · Escalar ROAS ≥ 3.0 · Ajuste de audiencias con 30+ días de señal.</div></div>
+          </div>
+        </div>
+
+        <!-- COL DERECHA: Encendidos e Hitos -->
+        <div class="timeline">
+          <div style="font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted);margin-bottom:16px">Marzo–Mayo — Encendidos e Hitos</div>
+          <div class="tl-item milestone">
+            <div class="tl-date">Mar 25</div>
+            <div class="tl-content"><span class="tl-tag on">ENCENDIDO</span><div class="tl-title">🚀 Primera campaña — Posicionamiento de Marca</div><div class="tl-desc">Awareness en Meta: video + Reels · CDMX y Monterrey · Sin cambios 7 días (fase aprendizaje).</div></div>
+          </div>
+          <div class="tl-item launch">
+            <div class="tl-date">Mar 28</div>
+            <div class="tl-content"><span class="tl-tag hito">HITO</span><div class="tl-title">🏨 Lanzamiento Hotel Canino — Orgánico CDMX</div><div class="tl-desc">Instagram + Facebook comunidad local. Sin pauta. Kit Quédate Tranquilo como producto de apoyo.</div></div>
+          </div>
+          <div class="tl-item milestone">
+            <div class="tl-date">Abr 1</div>
+            <div class="tl-content"><span class="tl-tag on">ENCENDIDO</span><div class="tl-title">🛒 Campañas de Conversión a Bundles</div><div class="tl-desc">Remarketing · Lookalike 1–3% · Reactivación base Shopify. Pixel con 7 días de señal activa.</div></div>
+          </div>
+          <div class="tl-item hotsale">
+            <div class="tl-date">May 26–31</div>
+            <div class="tl-content"><span class="tl-tag sale">HITO VOLUMEN</span><div class="tl-title">🏷️ Hot Sale — Primera escala real</div><div class="tl-desc">Pixel maduro (60+ días) · Meta: 100 órdenes en la semana · Creativos de temporada.</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  `
+},
+
+// ── 11: MÉTRICAS ─────────────────────────────────────────────────────────────
+{
+  id: 'metricas',
+  render: () => `
+    <div class="slide">
+      <div class="topbar">
+        <div class="topbar-brand">06 · Métricas</div>
+        <div class="topbar-info">KPIs de negocio y de canal</div>
+      </div>
+      <div class="slide-label">06 · Métricas de éxito</div>
+      <div class="slide-title">Cómo medimos<br>el primer ciclo</div>
+      <div class="metrics-grid">
+        <div class="metric-section">
+          <div class="metric-section-title">Métricas de negocio · Para Enrique</div>
+          <table class="data-table">
+            <thead><tr><th>KPI</th><th>Hoy</th><th>Objetivo</th></tr></thead>
+            <tbody>
+              <tr><td>Órdenes mensuales</td><td class="alert-cell">~12/mes</td><td class="good-cell">100/mes</td></tr>
+              <tr><td>Ticket promedio (AOV)</td><td class="muted">$1,100</td><td class="good-cell">$1,500+</td></tr>
+              <tr><td>Clientes recurrentes</td><td class="good-cell">42.4%</td><td class="good-cell">Mantener o ↑</td></tr>
+              <tr><td>Ingreso mensual</td><td class="muted">~$14K est.</td><td class="good-cell">$150K</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="metric-section">
+          <div class="metric-section-title">Métricas de canal · Para Performance</div>
+          <table class="data-table">
+            <thead><tr><th>KPI</th><th>Objetivo</th><th>Alerta</th></tr></thead>
+            <tbody>
+              <tr><td>ROAS</td><td class="good-cell">≥ 3.0</td><td class="alert-cell">&lt; 2.0</td></tr>
+              <tr><td>CPA máximo</td><td>$450 MXN</td><td class="alert-cell">&gt; $600</td></tr>
+              <tr><td>CTR mínimo creativos</td><td>1.0%</td><td class="alert-cell">&lt; 0.8%</td></tr>
+              <tr><td>Tasa conversión sitio</td><td class="good-cell">0.3%</td><td class="alert-cell">0.05% actual</td></tr>
+              <tr><td>CPM</td><td class="muted">Monitorear</td><td class="muted">vs. semanas prev.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+        <div class="callout">
+          <div class="callout-title">Criterio de escala</div>
+          <p>ROAS ≥ 3.5 sostenido 7 días → <strong>+20% presupuesto semanal</strong> en esa campaña. Techo: $30K MXN. Cualquier aumento mayor requiere validación de Enrique.</p>
+        </div>
+        <div class="callout teal">
+          <div class="callout-title">Cadencia de revisión</div>
+          <p><strong>Semanal</strong> (Performance): métricas de canal. <strong>Quincenal</strong> (con Enrique): negocio y escala. <strong>Mensual</strong>: evaluación de ciclo y aprendizajes.</p>
+        </div>
+      </div>
+    </div>
+  `
+},
+
+// ── 12: PRÓXIMOS PASOS ──────────────────────────────────────────────────────
+{
+  id: 'proximos-pasos',
+  render: () => `
+    <div class="slide">
+      <div class="topbar">
+        <div class="topbar-brand">07 · Próximos pasos</div>
+        <div class="topbar-info">Acciones bloqueantes esta semana</div>
+      </div>
+      <div class="slide-label">07 · Esta semana</div>
+      <div class="slide-title">Qué tiene que<br>pasar ahora</div>
+      <div class="steps-list">
+        <div class="step-row" style="grid-template-columns:1fr 130px 130px 160px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.08em;color:var(--muted);background:none;border:none;padding:4px 16px">
+          <div>ACCIÓN</div><div>RESPONSABLE</div><div>FECHA LÍMITE</div><div>BLOQUEA</div>
+        </div>
+        ${[
+          ['Transferir acceso a Meta Business Manager','Alex','16 de marzo','Todo el setup'],
+          ['Confirmar Meta Pixel instalado en Shopify','Alex + Performance','18 de marzo','Audiencias y pixel'],
+          ['Configurar audiencias personalizadas base Shopify','Performance','19 de marzo','Campañas reactivación'],
+          ['Confirmar disponibilidad de productos para bundles','Alex + Enrique','19 de marzo','Bundles de lanzamiento'],
+          ['Publicar 6 bundles en Shopify con ficha completa','Alex','22 de marzo','Campañas conversión'],
+          ['Revisión UX: checkout, velocidad, envío visible','Alex','24 de marzo','Tasa de conversión'],
+          ['Producción de primeros creativos (video + estáticos)','Performance + equipo PnG','22 de marzo','Encendido Mar 25'],
+        ].map(([a,r,f,b]) => `
+          <div class="step-row">
+            <div class="step-action">${a}</div>
+            <div class="step-who">${r}</div>
+            <div class="step-date">${f}</div>
+            <div class="step-blocks">${b}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="callout red" style="margin-top:16px">
+        <div class="callout-title">Dato pendiente a investigar</div>
+        <p>Devoluciones de 90 días: <strong>MX$5,421 (13% de ventas brutas)</strong>. Alex debe identificar la causa antes del inicio de campañas. Si hay problema en entrega o descripción de productos, la pauta lo amplificará.</p>
+      </div>
+    </div>
+  `
+},
+
+// ── 13: CIERRE ──────────────────────────────────────────────────────────────
+{
+  id: 'cierre',
+  render: () => `
+    <div class="slide slide-close">
+      <div class="topbar" style="border-bottom-color:transparent">
+        <div class="topbar-brand">Pet n'Go · Estrategia Canal Digital · 2026</div>
+        <div class="topbar-info">Startop Consulting · Confidencial</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center">
+        <div style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.2em;color:var(--muted);margin-bottom:24px;text-transform:uppercase">Startop Consulting</div>
+        <div class="cover-title" style="font-size:clamp(40px,5vw,64px)">
+          <span class="line1">Listos para</span>
+          <span class="line2">arrancar.</span>
+        </div>
+        <div style="font-size:16px;color:var(--muted);max-width:480px;margin:24px auto 48px;line-height:1.7">
+          Setup Mar 16–24 · Primera campaña Mar 25 · Hot Sale Mayo.<br>
+          La ventana es ahora.
+        </div>
+        <div style="display:flex;gap:20px">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 28px;font-size:13px;color:var(--muted)">
+            <strong style="color:var(--white);display:block;margin-bottom:4px">Enrique Pombo</strong>Pet n'Go
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 28px;font-size:13px;color:var(--muted)">
+            <strong style="color:var(--white);display:block;margin-bottom:4px">Startop Consulting</strong>Estrategia · Performance
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 28px;font-size:13px;color:var(--muted)">
+            <strong style="color:var(--white);display:block;margin-bottom:4px">Alex</strong>Tech · Shopify · Meta BM
+          </div>
+        </div>
+      </div>
+    </div>
+  `
+},
+
+];
+
+// ── RENDER ENGINE ──────────────────────────────────────────────────────────
+const deck = document.getElementById('deck');
+const dotsEl = document.getElementById('dots');
+const counter = document.getElementById('slide-counter');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+let current = 0;
+
+function renderAll() {
+  deck.innerHTML = slides.map((s, i) => {
+    const html = s.render();
+    return html.replace('<div class="slide', `<div class="slide" data-index="${i}"`);
+  }).join('');
+  dotsEl.innerHTML = slides.map((_, i) =>
+    `<div class="dot ${i === 0 ? 'active' : ''}" data-i="${i}"></div>`
+  ).join('');
+  dotsEl.querySelectorAll('.dot').forEach(d => {
+    d.addEventListener('click', () => goTo(+d.dataset.i));
+  });
+}
+
+function goTo(idx, direction = 1) {
+  if (idx < 0 || idx >= slides.length) return;
+  const slideEls = deck.querySelectorAll('[data-index]');
+  const prev = slideEls[current];
+  if (prev) {
+    prev.classList.remove('active');
+    prev.classList.add('exit-left');
+    setTimeout(() => prev.classList.remove('exit-left'), 400);
+  }
+  current = idx;
+  const next = slideEls[current];
+  if (next) {
+    next.style.transform = direction >= 0 ? 'translateX(60px)' : 'translateX(-60px)';
+    next.offsetHeight; // reflow
+    next.style.transform = '';
+    next.classList.add('active');
+  }
+  dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+  counter.textContent = `${current + 1} / ${slides.length}`;
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === slides.length - 1;
+}
+
+function next() { goTo(current + 1, 1); }
+function prev() { goTo(current - 1, -1); }
+
+prevBtn.addEventListener('click', prev);
+nextBtn.addEventListener('click', next);
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prev(); }
+});
+
+renderAll();
+goTo(0);
+
+// ── NAV AUTO-HIDE ──────────────────────────────────────────────────────────
+const nav = document.getElementById('nav');
+let hideTimer;
+
+function showNav() {
+  nav.classList.remove('hidden');
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => nav.classList.add('hidden'), 2500);
+}
+
+document.addEventListener('mousemove', showNav);
+document.addEventListener('keydown', showNav);
+nav.addEventListener('mouseenter', () => {
+  clearTimeout(hideTimer);
+  nav.classList.remove('hidden');
+});
+nav.addEventListener('mouseleave', () => {
+  hideTimer = setTimeout(() => nav.classList.add('hidden'), 1500);
+});
+
+// Start hidden after 3s on load
+setTimeout(() => nav.classList.add('hidden'), 3000);
+</script>
+</body>
+</html>
